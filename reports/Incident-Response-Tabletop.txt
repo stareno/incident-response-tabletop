@@ -1,0 +1,245 @@
+ WEEK 6 / TASK 16 | 01 / FRAMEWORK
+
+
+
+ Incident Response Process
+ Malware infection scenario and SOC L1 escalation
+
+ Prepared by Moataz Mostafa Ali Ibrahim
+ 20 November 2026
+
+ Objective and scope
+ Apply the six response stages requested in the assignment to a malware-infection scenario, explain
+ short-term and long-term containment, and prepare a clear L1-to-L2 handover.
+
+ Exercise status: This is a written tabletop walkthrough. All incident events, entities and relative times
+ below are fictional exercise inputs. No malware was executed, no endpoint was isolated, and no
+ eradication or recovery action was performed. The TryHackMe completion screenshot is actual training
+ evidence reused from an earlier completed room.
+
+ Framework note
+ The assignment separates incident response into six teaching stages. NIST SP 800-61 Rev. 2 grouped
+ the lifecycle into four phases: Preparation; Detection and Analysis; Containment, Eradication and
+ Recovery; and Post-Incident Activity. This report expands the third group and presents lessons learned
+ separately to match the task [1, section 3].
+
+ Rev. 2 was superseded by SP 800-61 Rev. 3 in April 2025. The current publication aligns incident
+ response with CSF 2.0. Therefore, the six-stage list here is an assignment-oriented teaching structure,
+ not a claim that it is the current NIST phase taxonomy [2].
+
+ Six stages in one line each
+ 1. Preparation: Establish response roles, approved playbooks, logging, tools, communications and
+ tested backups.
+
+ 2. Detection & Analysis: Validate the alert, preserve evidence and assess affected assets, scope and
+ impact.
+
+ 3. Containment: Limit ongoing harm and spread while retaining evidence and essential operations.
+
+ 4. Eradication: Remove malicious components and persistence, and address the route of compromise.
+
+ 5. Recovery: Restore trusted operations, verify functionality and monitor for recurrence.
+
+ 6. Lessons Learned: Review decisions and gaps, then assign improvements with owners and
+ deadlines.
+
+
+
+
+Moataz Mostafa Ali Ibrahim | Incident Response | 20 November 2026                                            1
+ WEEK 6 / TASK 16 | 02 / SCENARIO
+
+
+
+ Detection and analysis
+ Exercise inputs
+ A fictional employee, training.user, opens Invoice_Review.xlsm on workstation WS-TRAIN-01. An
+ endpoint alert then reports EXCEL.EXE spawning powershell.exe, followed by an outbound connection
+ to updates.invoice-check.example. The .example domain is a documentation placeholder, not a real IOC.
+ The exercise assumes that the alert is available; it does not supply a genuine process log, file hash or
+ network capture.
+
+ 1. Preparation - before the alert
+ The planned baseline includes endpoint protection, centralized Windows and email logs, synchronized
+ clocks, an incident ticket template and a tested contact list. The response plan defines who can isolate a
+ host, block a destination and approve restoration. Backups must be checked for integrity and
+ recoverability. L1 should know the approved malware playbook and the on-call L2 contact.
+
+ 2. Detection & Analysis - proposed triage
+ L1 would validate the endpoint identity and user, inspect the alert context, and compare the parent-child
+ process chain with normal business activity. Office launching PowerShell is suspicious in this scenario,
+ but the process names alone do not prove malware. Command-line details, file analysis and surrounding
+ activity are needed.
+
+ Collect the original email and headers, attachment metadata, endpoint alert, process identifiers and
+ command line, DNS/proxy/firewall records, and relevant authentication events. Calculate the attachment
+ hash through an approved analysis workflow. A hash lookup is preferred to uploading confidential
+ attachments to a public service.
+
+ Record original timestamps and timezones, collector, source, ticket ID and evidence location. Preserve
+ original exports, document access and transfers, and hash exported evidence where appropriate. Retain
+ volatile evidence according to the playbook; avoid unnecessary shutdown or deletion that could destroy
+ context [1, sections 3.2 and 3.3.2].
+
+ Initial assessment and scope
+ Assessment: Suspected malware execution; provisional high priority under this exercise playbook
+ because a user-opened attachment is followed by suspicious execution and outbound activity. This is not
+ a confirmed compromise from real telemetry. Actual severity must reflect asset criticality, business impact
+ and the organization's criteria.
+
+ Search for the same attachment hash, sender, domain and process pattern across other endpoints and
+ email recipients. Check for credential access, persistence, additional payloads and lateral movement.
+ These are investigation questions, not observed findings. Data theft and wider spread remain
+ unconfirmed.
+
+
+
+
+Moataz Mostafa Ali Ibrahim | Incident Response | 20 November 2026                                              2
+ WEEK 6 / TASK 16 | 03 / RESPONSE DECISIONS
+
+
+
+ Contain, remove, restore
+ 3. Containment - short term
+ Proposed immediate action: isolate WS-TRAIN-01 using the approved endpoint tool, preserving its
+ management channel if supported. L1 performs this only where the playbook grants authority; otherwise
+ L2 or the incident lead authorizes it. Record the operator, time, action result and business impact. Verify
+ isolation actually succeeded.
+
+ After validation, block the confirmed malicious destination through approved controls and quarantine
+ matching email messages. Avoid blocking shared infrastructure solely because it appears in one alert.
+ Isolation limits damage; it does not remove the infection or prove the incident is contained across all
+ assets.
+
+ Containment - long term
+ Keep the affected host segmented while investigation continues. Provide a clean replacement
+ workstation for essential work, with access limited to business needs. Temporarily restrict risky macro
+ execution and affected account access where justified. If credential exposure is suspected, coordinate
+ session revocation and credential resets from a trusted device. Assign an owner and review date to
+ temporary controls.
+
+ The distinction is purpose and duration: short-term containment stops immediate harm; long-term
+ containment supports safe operations until permanent remediation. Evidence preservation and service
+ availability influence both choices [1, section 3.3.1].
+
+ 4. Eradication - authorized L2/IR work
+ L2/IR would examine collected evidence for the payload, persistence and additional affected assets.
+ Remove confirmed malicious files, tasks or other persistence, or rebuild the workstation from a trusted
+ image if its integrity cannot be established. Address the entry route and any exploited weakness. Do not
+ assume patching alone prevents an employee-enabled macro infection.
+
+ Verify that malicious components and persistence are absent and document the checks. A single clean
+ antivirus scan is insufficient proof by itself. The exercise proposes these actions; it does not claim they
+ were executed.
+
+ 5. Recovery - controlled return to service
+ Restore from a verified clean source, apply approved hardening and confirm endpoint telemetry, security
+ controls and business functions work. Reset exposed credentials where required. Reconnect in stages
+ only after the incident lead and system owner approve. Monitor for the original process/network indicators
+ and new suspicious behavior through a defined observation window.
+
+ Exit conditions: Remediation is verified, scope is adequately assessed, controls are functioning, the
+ owner accepts the restored service, and monitoring shows no recurrence during the agreed window. Any
+ recurrence returns the incident to analysis and containment. Recovery is not established merely by a
+ successful reboot.
+
+
+
+
+Moataz Mostafa Ali Ibrahim | Incident Response | 20 November 2026                                              3
+ WEEK 6 / TASK 16 | 04 / HANDOVER
+
+
+
+ Timeline and escalation
+ All times below are relative exercise times, not actual event timestamps or measured response performance.
+
+ T+00 - Scenario event: The employee opens the spreadsheet attachment.
+
+ T+02 - Detection input: The exercise introduces an Office-to-PowerShell alert and outbound connection.
+
+ T+05 - L1 decision: Open a case, preserve available records, classify suspected execution and escalate
+ without waiting for complete scope.
+
+ T+07 - Containment decision: Request or apply authorized endpoint isolation; verify and record its
+ outcome.
+
+ T+15 - L2 scope review: Correlate evidence, check other endpoints and recipients, and assess account
+ exposure.
+
+ Later - Remediation gate: Perform authorized eradication, validate the result and approve staged
+ recovery.
+
+ After stabilization - Review: Hold lessons learned and track assigned improvements.
+
+ When L1 should escalate
+ Escalate promptly when evidence suggests malicious execution, an external command channel,
+ persistence, credential theft, data loss or lateral movement. Privileged users, critical assets, multiple
+ hosts, unclear scope, unavailable telemetry, failed containment or actions outside L1 authority also
+ require L2 involvement. Do not wait for proof of data exfiltration before reporting a credible execution
+ alert.
+
+ Example L1-to-L2 escalation note - exercise only
+ Case: T16-TTX-001 | Priority: Provisional High
+ Entity: WS-TRAIN-01 / training.user
+ Summary: The scenario describes an opened XLSM attachment followed by EXCEL.EXE spawning
+ PowerShell and an outbound connection. Suspected malware execution requires specialist validation
+ and scoping.
+
+ Evidence status: These are tabletop inputs, not collected incident artifacts. No real hash, process ID or
+ network session is available. In a live case, attach preserved email, endpoint and network exports with
+ timestamps, timezone and collection details.
+ Action status: Isolation and blocking are proposed; neither has been executed in this exercise.
+ Unknowns: Payload identity, persistence, credential exposure, other affected devices and data loss.
+ Request: Validate execution, authorize containment as required, collect forensic evidence and determine
+ remediation scope.
+ Escalation reason: Potential execution and external communication exceed routine L1 triage and may
+ require privileged response actions.
+
+
+
+
+Moataz Mostafa Ali Ibrahim | Incident Response | 20 November 2026                                             4
+ WEEK 6 / TASK 16 | 05 / REVIEW AND EVIDENCE
+
+
+
+ Learning and completion proof
+ 6. Lessons Learned
+ Review how the message reached the user, whether macro controls and detections worked, and whether
+ triage and isolation decisions were timely. Separate failures supported by evidence from assumptions.
+ Record detection, escalation, containment and recovery times only when real timestamps exist; this
+ exercise cannot supply measured response metrics.
+
+ Proposed follow-up owners: the email/security administrator reviews attachment controls; the detection
+ engineer tunes the Office-to-script alert against benign activity; IT validates restoration and backup tests;
+ the SOC lead updates the escalation checklist. Review these actions within five business days of the
+ hypothetical incident and verify completion through a repeat tabletop.
+
+ TryHackMe - Introduction to SIEM
+ The supplied screenshot shows Room completed: 100%, including Lab Work. It records prior completion
+ and is reused here for the room required by Task 16; no new completion date is asserted.
+
+
+
+
+ Figure 1. Existing completion evidence supplied by the author. Room: https://tryhackme.com/room/introtosiem
+
+ References and limitations
+ [1] NIST SP 800-61 Rev. 2, Computer Security Incident Handling Guide (2012), sections 3.1-3.4. Historical reference;
+ withdrawn 3 April 2025.
+ https://csrc.nist.gov/pubs/sp/800/61/r2/final
+
+ [2] NIST SP 800-61 Rev. 3, Incident Response Recommendations and Considerations for Cybersecurity Risk
+ Management (April 2025). Current revision checked 20 November 2026.
+ https://csrc.nist.gov/pubs/sp/800/61/r3/final
+
+ This report documents a response plan and tabletop decisions, not a live malware investigation. No video viewing,
+ containment outcome or forensic result is claimed. AI assistance was used to organize the report and check reference
+ terminology.
+
+
+
+Moataz Mostafa Ali Ibrahim | Incident Response | 20 November 2026                                                       5
+
